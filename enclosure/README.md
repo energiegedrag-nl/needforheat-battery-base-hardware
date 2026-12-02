@@ -58,13 +58,22 @@ their contacts on the **back side** (towards the lid).
   the cradle clamps the PCB between the lid and the tray's corner blocks. Pushing on the tray or the lid: tray ->
   grooves -> lid -> ribs -> PCB -> header pins. Pulling on the tray: corner blocks under the PCB -> PCB -> pins.
   Push it on with the lid in place; pulling it off also works without the lid.
-* **Sliding lid** (`battery-base-lid`), like a remote control's battery door. It slides in from the **top edge**
+* **Sliding lid** (`battery-base-lid-loose`), like a remote control's battery door. It slides in from the **top edge**
   (HAT side) and stops against the bottom wall, so it stays in when the CoreInk hangs or stands, even if its click
   tab breaks. Its tongue runs in grooves in the long walls and the bottom wall. A flexible tab at the top end
   (thinned, with grip ridges) carries a bump that drops into a dimple in the top of the top wall; both flanks are
   sloped, so a push on the ridges towards the top edge opens it, no pressing needed. The lid's top end is a cap of
   the full CoreInk width that forms the top of the top wall: turned round, the cap leads and cannot enter between
   the long walls (it stops after 1 mm), so the lid fits one way only.
+* **Pry recess** (lid only, `PRY_W` × `PRY_L` × `PRY_D` = 10 × 1.5 × 1.0 mm): a pocket in the top of the lid's
+  bottom end, open towards the bottom wall. A fingernail or a small flat screwdriver goes in between the bottom wall
+  and the pocket's inner face (1.8 mm gap with the lid's 0.3 mm play) and pushes the lid towards the top edge, past
+  its click; then slide it out by the cap or the ribbed tab. The pocket's floor is 1.0 mm (JLC3DP's minimum wall for
+  MJF PA12 is about 0.8 mm) and stays above the 0.7 mm tongue, so the tongue, the groove, the click at the other end
+  and the one-way cap are untouched and the cells stay covered; the cradle's bottom end rib lies under the floor.
+  It is in the lid, not in the tray (as the P1-BASE's notch is, where the lid lifts off): a notch in the tray's
+  bottom wall would cut the rail above the groove that holds the lid's tongue down at this end, and the trays
+  already printed would need a re-print. The tray is unchanged.
 * **Polarity marks** are where the user looks while inserting the cells: a small battery with + and − on the PCB
   silkscreen under each cell, between the contacts' feet (the contacts are the same at both ends). The lid's outside only says "3x AAA", with arrows
   at the tab for the slide direction.
@@ -106,11 +115,12 @@ padding); `kuip.py` asserts this. BatteryBASE: 24.5 mm.
    which clears them by its curve (`HDR_CLR` = 0.3 mm vertically for the thinnest cell against the stop; 0.21 mm
    shortest distance). The stop's position follows from the pins (`X_STOP`).
 4. **Thin wall** (1.0 mm, MJF PA12; about 0.8 mm is the usual minimum): check on the print.
-5. Sliding fit and click (MJF PA12): 0.2 mm play per side and 0.2 mm vertically (`SL_CLR`, `GR_H`), bump 0.4 mm
-   (`DET_H`), tab 1.3 mm thick and about 9.5 mm free (`TAB_T`, `TAB_L`). Estimated: about 4 N on the tab's bump, about
-   6 N to pull the lid open. MJF prints to about ± 0.2 mm, so order the second lid `battery-base-lid-loose` (0.3 mm
-   per side and vertically, `SL_CLR_LOOSE`, `TONGUE_H_LOOSE`) in the same order: if the normal lid is too tight, no
-   re-print is needed. Adjust after the test print.
+5. Sliding fit and click (MJF PA12): 0.3 mm play per side and 0.3 mm vertically (`SL_CLR`, `LID_TONGUE_H` 0.7 in
+   the 1.0 mm groove `GR_H`), bump 0.4 mm (`DET_H`), tab 1.3 mm thick and about 9.5 mm free (`TAB_T`, `TAB_L`).
+   Estimated: about 4 N on the tab's bump, about 6 N to pull the lid open. The first print (order
+   W2026111819155859) had two lids: `battery-base-lid` (0.2 mm per side, 0.8 mm tongue) and `battery-base-lid-loose`
+   (0.3 mm). The loose one worked best, so only `battery-base-lid-loose` is made and ordered now; the tight lid is
+   dropped. The pry recess is new since that print: check that a fingernail opens the lid with it.
 6. **PCB pegs**: Ø2.0 pegs in Ø2.4 holes (0.2 mm radial play against ± 0.2 mm on the pegs' spacing of 48 mm).
 
 ## Printed fit check (November 2026)

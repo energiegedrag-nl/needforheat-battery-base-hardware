@@ -1,8 +1,8 @@
 """Parametric enclosure ("kuip") for the NeedForHeat BatteryBASE: tray with a sliding battery lid.
 
 Build with CadQuery 2.x:  python enclosure/kuip.py
-Writes enclosure/fabrication/battery-base-kuip.{step,stl}, battery-base-lid.{step,stl} and
-battery-base-fit.step (tray, lid, PCB placeholder, cells and header, for a visual check).
+Writes enclosure/fabrication/battery-base-kuip.{step,stl}, battery-base-lid-loose.{step,stl},
+battery-base-cradle.{step,stl} and battery-base-fit.step (tray, lid, PCB placeholder, cells and header, for a visual check).
 
 Frame (same as the P1-BASE v3 enclosure): x to the right, y down from the top left corner of the CoreInk's back
 (HAT edge up, as seen from behind), z up from the surface the BatteryBASE stands on: the CoreInk's back, or the
@@ -25,7 +25,8 @@ lid of a P1-BASE v3, which repeats the CoreInk's back (LEGO holes and a flush 2x
   top end clicks a bump into a dimple in the top of the top wall. The lid's long edges run in grooves in the long
   walls and the bottom wall. The lid's top end is a cap of the full outline width that forms the top of the top wall
   and its two corners: turned round, that cap leads and is wider than the opening between the long walls, so it
-  stops at first touch and the lid fits one way only.
+  stops at first touch and the lid fits one way only. A pry recess in the top of the lid's bottom end (PRY_*) gives a
+  fingernail or a small flat screwdriver a face to push the lid open on.
 * The polarity of each cell is shown where the user looks while inserting the cells: on the PCB silkscreen under
   each cell (the leaf contacts are the same at both ends). The lid's outside only shows "3x AAA" and arrows at the grip
   tab that point the way the lid slides out.
@@ -239,11 +240,13 @@ RIB_GAP = 0.4  # rib top to lid underside: the lid slides over the ribs
 RIB_TOP = Z_TOP - RIB_GAP
 Z_LID = Z_TOP + LID_T  # outer face
 GR_D = 0.7  # groove depth into the long walls and the top wall (the lid's tongue runs in it)
-TONGUE_H = 0.8  # tongue: the lower part of the lid's edge
-GR_H = TONGUE_H + 0.2  # groove height (0.2 mm vertical play)
-SL_CLR = 0.2  # sideways play of the lid in the walls and grooves, per side (MJF PA12, VERIFY on the print)
-# a second lid with more play, printed in the same order: if the first one is too tight, no re-print is needed
-SL_CLR_LOOSE, TONGUE_H_LOOSE = 0.3, TONGUE_H - 0.1  # 0.3 mm per side, 0.3 mm vertical
+TONGUE_H = 0.8  # reference tongue height that sets the groove (the lid's own tongue is LID_TONGUE_H)
+GR_H = TONGUE_H + 0.2  # groove height
+# The lid's play. Order W2026111819155859 (November 2026) printed two lids: 0.2 mm per side with a 0.8 mm tongue, and
+# a "loose" one with 0.3 mm per side and a 0.7 mm tongue (0.3 mm vertical play). The loose lid slid and clicked best;
+# the tight one is dropped, so the lid is now only made with the loose values (file battery-base-lid-loose).
+SL_CLR = 0.3  # sideways play of the lid in the walls and grooves, per side (MJF PA12)
+LID_TONGUE_H = TONGUE_H - 0.1  # 0.7 mm: 0.3 mm vertical play in the 1.0 mm groove
 CAP_GAP = 0.1  # seam between the cap and the ends of the long walls
 # The lid and its slot are drawn with the open end at the bottom and then mirrored top <-> bottom (lid_mirror), so
 # the lid slides in from the top edge. LID_OUT: CadQuery y direction in which the lid slides out (+1 = up).
@@ -257,6 +260,21 @@ DET_B = 1.0  # bump base length along y (both flanks ≈ 39°, so a firm pull op
 DET_Y = CI_H - WALL / 2  # bump centre, over the bottom wall
 assert WALL - GR_D >= 0.8, "wall too thin behind the groove"
 assert LID_T - GR_H >= 0.9, "wall overhang above the groove too thin"
+# pry recess: a pocket in the top of the lid's bottom end (the end that stops against the bottom wall, away from the
+# click), open towards the bottom wall. A fingernail or a small flat screwdriver (2-3 mm blade) goes in between the
+# bottom wall and the recess's inner face and pushes the lid towards the top edge, past its click. It is in the lid
+# only: a notch in the tray's bottom wall (as on the P1-BASE, whose lid lifts off) would cut the rail above the groove
+# that holds the lid's tongue down at this end, and the trays already printed would need a re-print.
+# PRY_W: as wide as the click tab, wide enough for the tip of a thumbnail. PRY_L: the gap between the wall and the
+# recess's face is SL_CLR + PRY_L = 1.8 mm, room for a nail or a 0.5 mm blade at an angle. PRY_D: a 1.0 mm face to
+# push on, leaving a 1.0 mm floor (>= 0.8 mm, JLC3DP's minimum wall for MJF PA12); the floor stays above the tongue
+# (0.7 mm), so the tongue, the groove and the cells' cover are untouched, and the cradle's bottom end rib lies under it.
+PRY_W, PRY_L, PRY_D = 10.0, 1.5, 1.0
+MJF_MIN_WALL = 0.8
+assert LID_T - PRY_D >= MJF_MIN_WALL, "pry recess floor thinner than MJF's minimum wall"
+assert LID_T - PRY_D >= LID_TONGUE_H + 0.2, "pry recess would reach down to the tongue"
+assert PRY_W / 2 < CI_W / 2 - WALL - CI_R, "pry recess runs into the lid's rounded corners"
+assert CI_H - TAB_L - 1.0 > WALL + SL_CLR + PRY_L, "pry recess near the click tab"
 
 # shipping: each module goes loose (not stacked) in a letterbox parcel (PostNL brievenbuspakje, max. 32 mm thick);
 # 27 mm leaves ≥ 5 mm for the box and padding. Thickness = lid top to the tips of the LEGO posts.
@@ -351,7 +369,7 @@ def kuip():
     return body
 
 
-def lid(clr=SL_CLR, tongue_h=TONGUE_H):
+def lid(clr=SL_CLR, tongue_h=LID_TONGUE_H):
     y_cap = CI_H - WALL + CAP_GAP
     plate = channel(-WALL - clr, Z_TOP, Z_LID, y_cap + 0.01)
     tongue = channel(-WALL + GR_D - clr, Z_TOP, Z_TOP + tongue_h, y_cap + 0.01)
@@ -370,6 +388,9 @@ def lid(clr=SL_CLR, tongue_h=TONGUE_H):
     for sx in (tx0 - 5.0, tx1 + 5.0):
         body = body.cut(cq.Workplane("XY").workplane(offset=Z_LID - 0.4).center(*P(sx, CI_H - 6.0))
                         .transformed(rotate=(0, 0, -90)).polygon(3, 4.0).extrude(0.5))
+    # pry recess at the end that stops against the bottom wall (drawn at the top here, before the mirror); open
+    # towards that wall, above the tongue
+    body = body.cut(box(CI_W / 2 - PRY_W / 2, CI_W / 2 + PRY_W / 2, -1, WALL + clr + PRY_L, Z_LID - PRY_D, Z_LID + 1))
     body = lid_mirror(body)  # open end at the top edge; the text goes on after this, so it reads the right way
     try:
         txt = (cq.Workplane("XY").workplane(offset=Z_LID - 0.4).center(*P(CI_W / 2, CI_H - 18.0))
@@ -560,9 +581,7 @@ def main():
         json.dump(pcb_constraints(), f, indent=1)
     print("wrote pcb_constraints.json")
     k, l, cr = kuip(), lid(), cradle()
-    loose = lid(SL_CLR_LOOSE, TONGUE_H_LOOSE)
-    for name, part in (("battery-base-kuip", k), ("battery-base-lid", l), ("battery-base-lid-loose", loose),
-                       ("battery-base-cradle", cr)):
+    for name, part in (("battery-base-kuip", k), ("battery-base-lid-loose", l), ("battery-base-cradle", cr)):
         cq.exporters.export(part, os.path.join(OUT, name + ".step"))
         cq.exporters.export(part, os.path.join(OUT, name + ".stl"), tolerance=0.02, angularTolerance=0.1)
         print("wrote", name)

@@ -28,6 +28,9 @@ design is generated and checked: [README § Developing](README.md#developing).
   the tray's 0.15 mm ledge above the snap grooves (3103f82), and the lids' corner pillars, which ended 0.5 mm below
   the Technic groove with the feet on a 0.18 mm ring (96f0db8: blind bore with a 1.0 mm floor). The crush ribs on
   the posts (0.45 mm) are accepted. Check the DFM result for the 1.5 mm contact pins in the 1.6 mm board.
+- [ ] Next print order: only the lid `battery-base-lid-loose` (with the new pry recess at its bottom end), tray and
+  cradle; `battery-base-lid` is dropped (the loose lid worked best in W2026111819155859). Check on that print that a
+  fingernail or a small flat screwdriver opens the lid with the recess.
 - [ ] After the print: check the leaf contacts with real cells (contact force, the leaf's top clear of the cradle's
   rib), the cradle bars (each cell must lie flat in its lane), the thin left wall, the sliding fit and click. If
   cells rattle under the lid: a strip of felt or soft foam (1–1.5 mm) on the lid's underside between the cradle's end
