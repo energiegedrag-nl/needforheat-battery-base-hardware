@@ -57,6 +57,8 @@ detector is in stock at JLCPCB. So the threshold lives in the firmware (e.g. sta
 Efficiency of a charge: boost about 90 %, linear charger 4.0 / 4.7 = 85 % (that is why the boost makes 4.7 V, not
 5 V): about 77 % from the cells into the LiPo.
 
+Battery life that this gives (living room module and P1 reader, 3 × NiMH AAA 700 mAh or 3 × alkaline AAA, uploading every round or every few hours), from power-profiler measurements of the CoreInk (2022): [needforheat-generic-firmware, docs/measuring/battery-life.md](https://github.com/energiegedrag-nl/needforheat-generic-firmware/blob/main/docs/measuring/battery-life.md). Roughly: living room module 13–18 days, P1 reader on a DSMR 2/3 meter 20–26 days when uploading every round; about 1.5 and 2 times as long when uploading every 3 hours.
+
 ## 3. Simulations
 
 [docs/simulation](simulation/README.md), `tools/sim/run_sims.py` (ngspice from KiCad 10, behavioural models of U1,
