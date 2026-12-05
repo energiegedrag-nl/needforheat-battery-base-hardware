@@ -55,16 +55,19 @@ VIEWS = [
         ((K.CI_W - 3.0, -(K.CI_H - 3.0), K.Z_PCB), "Drops in on top of the PCB; the lid keeps it down"),
         ((K.KEY_X, -(K.WALL + K.CR_CLR - K.KEY_D), K.RIB_TOP - 1.0), "Key: lip on the top rib, off centre, into a groove\nin the top wall; turned round, it does not go in"),
     ]),
-    ("lid-underside", "battery-base-lid.stl", -40, 120, [
-        ((XR - K.GR_D, -30.0, ZT + K.TONGUE_H / 2), "Tongue along both long sides and the bottom end"),
+    ("lid-underside", "battery-base-lid-loose.stl", -40, 120, [
+        ((XR - K.GR_D, -30.0, ZT + K.LID_TONGUE_H / 2), "Tongue along both long sides and the bottom end"),
         ((CX, M(K.DET_Y), ZT - K.DET_H), "Click bump under the flexible tab"),
         ((CX - K.TAB_W / 2 - K.TAB_SLOT / 2, M(K.CI_H - 3), ZT), "Slots: the tab flexes up when the lid slides"),
         ((3.0, M(K.CI_H - 0.5), ZT + 1.0), "Cap: full CoreInk width, forms the top of the top wall;\nturned round it cannot enter, so the lid fits one way only"),
     ]),
-    ("lid-outside", "battery-base-lid.stl", 55, 120, [
+    ("lid-outside", "battery-base-lid-loose.stl", 55, 120, [
         ((CX, M(K.CI_H - 5.0), ZT + K.TAB_T + 0.5), "Grip ridges on the thumb rest: push the lid up, towards the top edge"),
         ((CX - K.TAB_W / 2 - 5.0, M(K.CI_H - 6.0), ZL), "Arrow (2x): the way the lid slides out"),
         ((CX, M(18.0), ZL), "\"3x AAA\""),
+        ((CX + K.PRY_W / 2 - 1.0, -(K.CI_H - K.WALL - K.SL_CLR - K.PRY_L / 2), ZL - K.PRY_D),
+         "Pry recess at the bottom end: put a fingernail or a small flat screwdriver in it, against the bottom "
+         "wall, and push the lid towards the top edge"),
     ]),
 ]
 TITLES = {"cradle": "Cradle (separate print): ribs behind the contacts, bars between the cells, stops beside cell 3",
@@ -117,7 +120,7 @@ def sliding(out_by=22.0):
     """Manual picture: tray with cells, lid slid out `out_by` mm towards the top edge."""
     import cadquery as cq
     tray = trimesh.load(os.path.join(HERE, "fabrication", "battery-base-kuip.stl"))
-    lid = trimesh.load(os.path.join(HERE, "fabrication", "battery-base-lid.stl"))
+    lid = trimesh.load(os.path.join(HERE, "fabrication", "battery-base-lid-loose.stl"))
     cradle = trimesh.load(os.path.join(HERE, "fabrication", "battery-base-cradle.stl"))
     _, cells, _ = K.fit_parts()
     cq.exporters.export(K.contacts(), os.path.join(HERE, "fabrication", "_cont.stl"), tolerance=0.05, angularTolerance=0.2)
@@ -142,7 +145,7 @@ def sliding(out_by=22.0):
     r = 24
     ax.set_xlim(20 - r, 20 + r); ax.set_ylim(-18 - r, -18 + r); ax.set_zlim(-6, -6 + 2 * r)
     ax.set_box_aspect((1, 1, 1)); ax.view_init(elev=35, azim=60); ax.set_axis_off()
-    fig.text(0.5, 0.95, "Replacing the cells: push the ribbed tab up; the lid clicks loose and slides out at the top",
+    fig.text(0.5, 0.95, "Replacing the cells: push the ribbed tab up (or push in the pry recess at the bottom end);\nthe lid clicks loose and slides out at the top",
              ha="center", va="top", fontsize=12, weight="bold")
     fig.text(0.5, 0.05, "Cells: + and - are printed on the board under each cell (the contacts are the same at both ends). "
              "Lid back on: slide it in from the top edge until it stops and clicks.", ha="center", fontsize=9)
