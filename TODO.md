@@ -40,6 +40,35 @@ design is generated and checked: [README § Developing](README.md#developing).
 
 ## Later
 
-- [ ] Firmware support in needforheat-generic-firmware: detect the BatteryBASE (0x48, 0x41), FORCE a charge below
-  about 3.95 V, INHIBIT on USB or while a P1-BASE charges, cell voltage and remaining energy on the screen
-  (docs/design.md § 4).
+- [x] Firmware support in needforheat-generic-firmware: detection, FORCE below 3.95 V, INHIBIT on USB, cell voltage,
+  charge current and charges in the data (living room module v2.0.0-rc.13 and later, field test from 4 December 2026);
+  the cells' remaining charge in the hours left and on the screen in
+  [generic firmware #89](https://github.com/energiegedrag-nl/needforheat-generic-firmware/pull/89). Still open there:
+  INHIBIT while a P1-BASE charges ([TODO #batterybase](https://github.com/energiegedrag-nl/needforheat-generic-firmware/blob/main/TODO.md#batterybase)).
+
+## Ideas: contributions welcome
+
+Improvements for a next board or enclosure revision. The maintainers have no new revision planned; this is open
+hardware, so if you want to take one up, open an issue or a pull request. Each idea says why, so it can be weighed.
+Compared with what M5Stack offers (December 2026: the Base AAA for the Core, LiPo bases for Atom and Core, none for
+the CoreInk), the BatteryBASE's own strengths are the firmware-controlled charging of the CoreInk's LiPo, the
+sub-µA off state and the measurements in the data; these ideas build on that.
+
+- [ ] <a id="idea-pins"></a>**Charger state and USB on the free PCA9536 pins.** IO2 and IO3 of U6 are not connected.
+  Wiring the TP4056's ~CHRG / ~STDBY and a divided VBUS of the CoreInk to them would let the firmware read "charging",
+  "done" and "on USB" directly. Now "charging" is a current above 3 mA, and USB is inferred from the LiPo voltage,
+  which cannot tell USB while the BatteryBASE charges. Mind the PCA9536's power-up pull-ups and the off-state current.
+- [ ] <a id="idea-cellcurrent"></a>**Current on the cell side.** The ADS1115 measures the charge current into the
+  LiPo only. A shunt on the ADS1115's AIN2 / AIN3 (now tied to GND) (or a monitor such as the INA226 on M5Stack's Base Dual 16340) would
+  measure what the cells deliver: the real efficiency (designed about 77 %) and the cells' used charge, instead of
+  the firmware's estimate from the LiPo side.
+- [ ] <a id="idea-transport"></a>**Transport off-switch or pull-tab.** A BatteryBASE with cells but not on a CoreInk
+  keeps topping up its capacitors via U3 ([design.md § 7](docs/design.md#7-open-points-to-verify)). M5Stack's Base AAA
+  has a power switch; a small slide switch or an insulating pull-tab in the cell path would stop that drain during
+  shipping and storage.
+- [ ] <a id="idea-capacity"></a>**More capacity.** A variant for three AA cells (about 2.5 times the charge of AAA)
+  or four cells, for places where a larger module is acceptable; the boost and the charge current stay the same.
+- [ ] <a id="idea-hosts"></a>**Other host boards.** The idea (small cells that top up a board's own LiPo, started
+  and stopped by the firmware over I²C) is not CoreInk-specific: a variant for other M5Stack boards (Atom, Core) or
+  other ESP32 boards with a LiPo would reuse the circuit; the firmware driver needs only the I²C bus and the LiPo's
+  ADC (→ [generic firmware ideas](https://github.com/energiegedrag-nl/needforheat-generic-firmware/blob/main/TODO.md#ideas-contributions-welcome)).
