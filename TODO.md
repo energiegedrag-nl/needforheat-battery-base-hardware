@@ -1,7 +1,9 @@
 # TODO – needforheat-battery-base-hardware
 
-Open work for this repository. Status on 16 November 2026: the design is complete (schematic, routed PCB,
-fabrication files, enclosure; DRC and fit checks clean) on branch `feature/leaf-contacts`, not built yet. How the
+Open work for this repository. Status on 17 November 2026: the design is complete (schematic, routed PCB,
+fabrication files, enclosure; DRC and fit checks clean), with the fixes from the independent review of 17 November
+2026 (boost layout, pads and rule areas under the contacts' feet, fuse F1, PCA9536 power-up, latch resistors,
+enclosure play) on branch `feature/review-fixes`; not built yet. How the
 design is generated and checked: [README § Developing](README.md#developing).
 
 ## Soon
@@ -9,14 +11,23 @@ design is generated and checked: [README § Developing](README.md#developing).
 - [ ] Decide whether the vendor's 3D model of the MY-AAA-01 (`pcb/bbase.3dshapes/MYOUNG_MY-AAA-01.step`, from
   LCSC/EasyEDA, no licence stated) may stay in the repository, or is fetched locally by
   `tools/import_leaf_model.py`.
-- [ ] Verify with datasheets and samples: see [docs/design.md § 7](docs/design.md#7-open-points-to-verify) (TPS3840
-  open-drain output above VDD, TPS61023 shutdown current and EN, the MY-AAA-01 pin spacing and spring travel, the
-  off-state current of a real board) and [enclosure/README.md](enclosure/README.md#assumptions-to-verify).
-- [ ] Order with the P1-BASE v3 prototype (JLCPCB, around 8 December 2026). The cart holds the BatteryBASE as
-  quoted on 16 November 2026: 5 boards, PCBA on both sides (€ 136.51; placement preview checked, the MY-AAA-01
-  corrected with `JLC_CORR`), and one printed set (tray, lid, cradle; $ 4.57). Raise the number of printed sets if
-  more than one board gets an enclosure. Check the DFM result for the 1.5 mm contact pins in the 1.6 mm board after
-  ordering.
+- [ ] Verify on the first board and with samples: see [docs/design.md § 7](docs/design.md#7-open-points-to-verify)
+  (SW overshoot, a module with cells but not on a CoreInk, the MY-AAA-01 pin spacing, spring travel and solder
+  joints, the off-state current, the charge current) and
+  [enclosure/README.md](enclosure/README.md#assumptions-to-verify).
+- [ ] Order with the P1-BASE v3 prototype (JLCPCB, around 8 December 2026). Re-quoted on 17 November 2026 with the
+  review fixes: 5 boards, PCBA on both sides, LF-HASL (€ 139.93; F1 is now the Brightking SMD0805B050TF, C269104,
+  because the JK-SMD0805-050 was out of stock), and one printed set (tray, lid, cradle; $ 4.57) plus the spare lid
+  `battery-base-lid-loose` ($ 1.46). **Order W2026111819155859, paid on 20 November 2026, in production**
+  (PCB + PCBA Y7 x5 with the assembly remark from [README § Printed Circuit Board](README.md#printed-circuit-board),
+  prints: tray 5, cradle 5, lid 3, lid-loose 2, and the P1-BASE tray 5, lid 3, lid-snap050 2). Paid $ 247.88:
+  goods $ 194.02, FedEx DDP $ 28.64, customs duties & taxes $ 53.99, PayPal fee $ 1.23, Black Friday PCBA coupon
+  −$ 30.00 (one coupon per order). The assembly remark added no surcharge.
+  JLC3DP's thin-wall review: the BatteryBASE parts (lid tongues 0.5-0.7 mm, cradle 0.8 mm, thin left wall) are
+  accepted as intended. Two design errors in the P1-BASE parts were fixed in the P1-BASE repo and the files replaced:
+  the tray's 0.15 mm ledge above the snap grooves (3103f82), and the lids' corner pillars, which ended 0.5 mm below
+  the Technic groove with the feet on a 0.18 mm ring (96f0db8: blind bore with a 1.0 mm floor). The crush ribs on
+  the posts (0.45 mm) are accepted. Check the DFM result for the 1.5 mm contact pins in the 1.6 mm board.
 - [ ] After the print: check the leaf contacts with real cells (contact force, the leaf's top clear of the cradle's
   rib), the cradle bars (each cell must lie flat in its lane), the thin left wall, the sliding fit and click. If
   cells rattle under the lid: a strip of felt or soft foam (1–1.5 mm) on the lid's underside between the cradle's end
