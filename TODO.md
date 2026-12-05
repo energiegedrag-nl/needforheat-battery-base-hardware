@@ -40,6 +40,67 @@ design is generated and checked: [README § Developing](README.md#developing).
 
 ## Later
 
-- [ ] Firmware support in needforheat-generic-firmware: detect the BatteryBASE (0x48, 0x41), FORCE a charge below
-  about 3.95 V, INHIBIT on USB or while a P1-BASE charges, cell voltage and remaining energy on the screen
-  (docs/design.md § 4).
+- [x] Firmware support in needforheat-generic-firmware: detection, FORCE below 3.95 V, INHIBIT on USB, cell voltage,
+  charge current and charges in the data (living room module v2.0.0-rc.13 and later, field test from 4 December 2026);
+  the cells' remaining charge in the hours left and on the screen in
+  [generic firmware #89](https://github.com/energiegedrag-nl/needforheat-generic-firmware/pull/89). Still open there:
+  INHIBIT while a P1-BASE charges ([TODO #batterybase](https://github.com/energiegedrag-nl/needforheat-generic-firmware/blob/main/TODO.md#batterybase)).
+
+## Ideas: contributions welcome
+
+Improvements for a next board or enclosure revision. The maintainers have no new revision planned; this is open
+hardware, so if you want to take one up, open an issue or a pull request. Each idea says why, so it can be weighed.
+Compared with what M5Stack offers (December 2026: the Base AAA for the Core, LiPo bases for Atom and Core, none for
+the CoreInk), the BatteryBASE's own strengths are the firmware-controlled charging of the CoreInk's LiPo, the
+sub-µA off state and the measurements in the data; these ideas build on that.
+
+- [ ] <a id="idea-pins"></a>**Charger state and USB on the free PCA9536 pins.** U6's IO2 (pin 3) and IO3 (pin 5) are
+  not connected; the firmware would read them over I²C. Now "charging" is a current above 3 mA, and USB is inferred
+  from the LiPo voltage, which cannot tell USB while the BatteryBASE (or a P1-BASE) charges.
+  - *Charging:* the TP4056's **~CHRG** (U2 pin 7, now open, on this board only) to IO2: low = charging. Leave
+    **~STDBY** alone: it resets the latch through R17, and the PCA9536's fixed 100 kΩ pull-up would shift that node
+    (the latch simulations would have to be redone). "Done" follows from ~CHRG and the measured current.
+  - *USB:* the bus pin **5VIN** (net `EXT_5VI` in the CoreInk; USB reaches it through D8, about 4.7 V; now not
+    connected on J1) to IO3. Not a plain divider: the PCA9536's inputs have fixed 100 kΩ pull-ups to 3V3, and U6 is
+    unpowered while the CoreInk is off, so 5VIN must not drive the pin directly (back-powering through its input).
+    Use a small N-MOSFET or transistor buffer powered from the CoreInk's 3V3 side, like Q11 for the charge current;
+    simulate it with the other blocks.
+  - *Behind a P1-BASE:* no conflict. The P1-BASE's stacking socket passes all 16 bus pins and does not use 5V_IN, so
+    the BatteryBASE sees the same 5VIN; ~CHRG stays on the BatteryBASE; I²C addresses differ (0x41/0x48 against
+    0x62/0x70). It even helps: a P1-BASE charging from a DSMR 4/5 meter feeds BAT, not 5VIN, so the firmware can tell
+    USB from meter charging. Keeping at most one charger on (INHIBIT while the P1-BASE charges) needs no hardware: the
+    firmware switches the P1-BASE's charger itself (G25) (→ [generic firmware #batterybase](https://github.com/energiegedrag-nl/needforheat-generic-firmware/blob/main/TODO.md#batterybase)).
+- [ ] <a id="idea-cellcurrent"></a>**Current on the cell side.** The ADS1115 measures the charge current into the
+  LiPo only. A shunt on the ADS1115's AIN2 / AIN3 (now tied to GND) (or a monitor such as the INA226 on M5Stack's Base Dual 16340) would
+  measure what the cells deliver: the real efficiency (designed about 77 %) and the cells' used charge, instead of
+  the firmware's estimate from the LiPo side.
+- [ ] <a id="idea-transport"></a>**Transport off-switch or pull-tab.** A BatteryBASE with cells but not on a CoreInk
+  keeps topping up its capacitors via U3 ([design.md § 7](docs/design.md#7-open-points-to-verify)). M5Stack's Base AAA
+  has a power switch; a small slide switch or an insulating pull-tab in the cell path would stop that drain during
+  shipping and storage.
+- [ ] <a id="idea-capacity"></a>**More capacity.** A variant for three AA cells (about 2.5 times the charge of AAA)
+  or four cells, for places where a larger module is acceptable; the boost and the charge current stay the same.
+- [ ] <a id="idea-hosts"></a>**Other host boards.** The idea (small cells that top up a board's own LiPo, started
+  and stopped by the firmware over I²C) is not CoreInk-specific: a variant for other M5Stack boards (Atom, Core) or
+  other ESP32 boards with a LiPo would reuse the circuit; the firmware driver needs only the I²C bus and the LiPo's
+  ADC (→ [generic firmware ideas](https://github.com/energiegedrag-nl/needforheat-generic-firmware/blob/main/TODO.md#ideas-contributions-welcome)).
+- [ ] <a id="idea-usb-charge"></a>**Charging the AAA cells from USB: considered, deliberately not done.** It would let
+  participants without a NiMH charger recharge the cells now and then. Technically possible: USB is on the bus
+  (5VIN, about 4.7 V, also behind a P1-BASE), and slow charging of three NiMH cells in series (about C/10, 70 mA) with
+  a time limit is a known method. Not chosen because:
+  - *Alkaline cells cannot be recognised reliably.* A half-used alkaline cell (1.25–1.35 V) looks like a NiMH cell;
+    the firmware's recognition from the resting voltage (generic firmware #89) is good enough for an estimate, not
+    as a safeguard. AAA cells have no mechanical keying, and a NiMH/alkaline switch or menu setting moves the risk to
+    the participant. Charged alkaline cells can gas, leak and burst, in a closed enclosure in someone's living room.
+  - *Product-safety responsibility.* Safety standards for electronics (such as IEC 62368-1) expect equipment to
+    prevent the charging of non-rechargeable cells that users may put in; that would have to be shown. The
+    BatteryBASE would become a charger (heat in a small enclosure, an extra IC, 5VIN connected to the cells), not
+    only a source.
+  - *Little gain.* Someone with a USB cable can already charge the CoreInk's LiPo; the BatteryBASE is off (INHIBIT)
+    while on USB and the cells wait.
+  - *Simpler alternatives:* hand out alkaline cells (no charging, and the longest life: about 27 against 20 days with
+    NiMH when uploading every 3 hours), two NiMH sets per participant swapped by the researcher, or a certified
+    charger with the cells (IKEA STENKOL, about € 10).
+
+  Conditions if someone takes it up anyway: a dedicated NiMH charger IC with time and temperature termination, no
+  back-feed into 5VIN, and a hardware solution against charging alkaline cells, not a setting.

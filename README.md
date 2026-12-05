@@ -3,8 +3,9 @@
 Open hardware for the **NeedForHeat BatteryBASE**: an extension for the M5Stack CoreInk that holds three AAA cells
 (alkaline or NiMH rechargeable) to extend the battery life of the NeedForHeat living-room module.
 
-**Status: prototype design.** Circuit, simulation, PCB and enclosure are designed (see
-[docs/design.md](./docs/design.md)); nothing has been built yet. The original requirements are in
+**Status: prototype in a field test.** Circuit, simulation, PCB and enclosure are designed (see
+[docs/design.md](./docs/design.md)); the first five boards were built (JLCPCB, November 2026) and a BatteryBASE with
+three NiMH AAA cells runs on a living room module since 4 December 2026. The original requirements are in
 [docs/design-brief.md](./docs/design-brief.md).
 
 ## Table of contents
@@ -27,8 +28,11 @@ or recharge the cells.
 The BatteryBASE is the end item of a stack: it fits directly on a CoreInk, or behind a
 [NeedForHeat P1-BASE v3](https://github.com/energiegedrag-nl/needforheat-p1-base-hardware).
 
-Firmware support is planned in [needforheat-generic-firmware](https://github.com/energiegedrag-nl/needforheat-generic-firmware),
-the shared library of the NeedForHeat device firmware.
+Firmware support is in [needforheat-generic-firmware](https://github.com/energiegedrag-nl/needforheat-generic-firmware),
+the shared library of the NeedForHeat device firmware: it starts a charge when the LiPo is low, keeps charging off on
+USB, and uploads the cell voltage, the charge current and the number of charges.
+
+Possible improvements, contributions welcome: see [TODO.md § Ideas](TODO.md#ideas-contributions-welcome).
 
 ## Producing
 
@@ -92,7 +96,7 @@ Enclosure per set (JLC3DP, re-quoted 17 November 2026 with the review fixes): tr
 
 The design is generated with scripts in [tools](./tools), like the P1-BASE v3: KiCad schematic and PCB, autorouting
 with Freerouting, ngspice simulations, independent checks, and a parametric CadQuery enclosure. Open work is in
-[TODO.md](TODO.md).
+[TODO.md](TODO.md), ideas for a next revision in [TODO.md § Ideas](TODO.md#ideas-contributions-welcome).
 
 * **Enclosure first**: `python enclosure/kuip.py` (CadQuery) builds the tray, lid and cradle and writes
   `enclosure/pcb_constraints.json` (contact places, keep-outs) for the PCB. `python enclosure/check_fit.py >
