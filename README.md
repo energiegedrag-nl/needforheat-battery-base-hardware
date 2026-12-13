@@ -8,6 +8,12 @@ Open hardware for the **NeedForHeat BatteryBASE**: an extension for the M5Stack 
 three NiMH AAA cells runs on a living room module since 4 December 2026. The original requirements are in
 [docs/design-brief.md](./docs/design-brief.md).
 
+<img src="./docs/photos/in-tray-cells-side.jpg" width="260" alt="BatteryBASE without lid: the cell contacts and the cradle in the tray" /> <img src="./docs/photos/in-tray-underside.jpg" width="252" alt="BatteryBASE from below: the electronics, the bus header and the LEGO posts" /> <img src="./docs/photos/lid.jpg" width="262" alt="BatteryBASE with its sliding lid closed" />
+
+*The first build (December 2026): without lid, the cell side with the leaf contacts and the cradle (left); from below,
+the electronics side that faces the CoreInk, with the 2x8 bus header and the LEGO posts (middle); with the sliding
+lid closed (right). More photos: [docs/photos](docs/photos/README.md).*
+
 ## Table of contents
 * [General info](#general-info)
 * [Producing](#producing)
@@ -116,7 +122,8 @@ with Freerouting, ngspice simulations, independent checks, and a parametric CadQ
 
 ## Status
 
-Project is _in progress_ (prototype design, not yet built).
+Project is _in progress_: the first five were built in November 2026 and one runs in a field test since 4 December
+2026 (see the status at the top).
 
 ## License
 
