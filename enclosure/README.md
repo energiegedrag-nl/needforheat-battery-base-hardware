@@ -10,6 +10,12 @@ python enclosure/callouts.py                                # pictures in docs/i
 python enclosure/sketch_contacts.py                         # docs/images/sketch-aaa-contacts.png
 ```
 
+**As printed** (first build, JLC3DP, MJF PA12 dyed black; more in [docs/photos](../docs/photos/README.md)):
+
+<img src="../docs/photos/tray-empty.jpg" width="173" height="240" alt="The empty tray, upside down" /> <img src="../docs/photos/cradle.jpg" width="177" height="240" alt="The cradle" /> <img src="../docs/photos/in-tray-cells-side.jpg" width="183" height="240" alt="The PCB and the cradle in the tray, without lid" /> <img src="../docs/photos/lid.jpg" width="184" height="240" alt="The sliding lid, closed" />
+
+*The empty tray, upside down, with the corner blocks and the LEGO posts; the cradle; PCB and cradle in the tray, without lid; the sliding lid, closed. These lids are the first print, without the pry recess.*
+
 ## What it is
 
 The BatteryBASE is always the **last module of a stack** (CoreInk – BatteryBASE, or CoreInk – P1-BASE –
