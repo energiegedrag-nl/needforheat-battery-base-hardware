@@ -40,6 +40,28 @@ design is generated and checked: [README § Developing](README.md#developing).
 
 ## Later
 
+- [ ] <a id="emptycells"></a>**Keep an empty set blocked until other cells are put in.** The hardware must not start a
+  charge from cells that are already found empty.
+  - *Why:* U3 sets the latch when the LiPo drops below 3.5 V, even briefly, and only releases at 3.7 V. U4 stops the
+    charge at 2.8 V, but the cells recover at rest, so the next start can follow: an empty set cannot lift the LiPo to
+    3.7 V. This drains NiMH cells deeper each time (a risk of reversing the weakest cell) and makes alkaline cells
+    more likely to leak.
+  - *Seen* on 23 December 2026 (living room module v2.0.0-rc.33, empty 3 × LADDA the firmware had marked empty): at
+    3.608 V at rest a 60 mA charge ran that the firmware had not started; the cells went from 3.53 to 3.31 V and it was
+    cut within 10 minutes. Probably a current peak of the CoreInk pulled the LiPo below 3.5 V for a moment; the dip
+    itself was not measured.
+  - *What it costs now:* from v2.0.0-rc.34 the firmware switches the module off at 3.65 V instead of 3.60 V when there
+    are cells in the BatteryBASE, about 15 h of 16 days. Blocking in the firmware alone is no solution: INHIBIT ends
+    when the CoreInk switches off, while U3 still asks for a charge.
+  - *Options, to be simulated and compared:* (a) leave U3 out: the firmware starts every charge, and U3 is only the
+    safety net for a CoreInk without BatteryBASE support. The simplest, perhaps also as a rework of the first boards; it
+    also ends the topping up of a BatteryBASE that is not on a CoreInk ([design.md § 7](docs/design.md#7-open-points-to-verify)).
+    Check that the latch input stays off without U3, and accept that a nearly empty LiPo is then not rescued. (b) Let
+    U4's cut set a lock-out that only ends when the cells are taken out, or by a FORCE from the firmware. (c) Filter
+    U3's supply, so short dips do not count; this does not help once the LiPo really stays below 3.5 V.
+  - *Done when:* with an empty set and the LiPo going down to 3.4 V no charge starts, new cells work without extra
+    steps, and the off-state current stays below 1 µA. Then the firmware can go back to 3.60 V
+    (→ [generic firmware #lowbattery](https://github.com/energiegedrag-nl/needforheat-generic-firmware/blob/main/TODO.md#lowbattery)).
 - [x] Firmware support in needforheat-generic-firmware: detection, FORCE below 3.95 V, INHIBIT on USB, cell voltage,
   charge current and charges in the data (living room module v2.0.0-rc.13 and later, field test from 4 December 2026);
   the cells' remaining charge in the hours left and on the screen in
