@@ -31,6 +31,9 @@ design is generated and checked: [README § Developing](README.md#developing).
 - [ ] Next print order: only the lid `battery-base-lid-loose` (with the new pry recess at its bottom end), tray and
   cradle; `battery-base-lid` is dropped (the loose lid worked best in W2026111819155859). Check on that print that a
   fingernail or a small flat screwdriver opens the lid with the recess.
+- [ ] → LEGO posts without crush ribs in the next print (tray): the module comes off the CoreInk too stiffly — see
+  [needforheat-p1-base-hardware](https://github.com/energiegedrag-nl/needforheat-p1-base-hardware/blob/main/TODO.md#posts).
+  Same change in this repository's `enclosure/kuip.py` (`lego_post`); check that the module stays on with three cells in.
 - [ ] After the print: check the leaf contacts with real cells (contact force, the leaf's top clear of the cradle's
   rib), the cradle bars (each cell must lie flat in its lane), the thin left wall, the sliding fit and click. If
   cells rattle under the lid: a strip of felt or soft foam (1–1.5 mm) on the lid's underside between the cradle's end
